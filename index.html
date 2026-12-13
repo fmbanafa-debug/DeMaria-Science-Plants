@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maria's 5th Grade Plant Science Lab | Unit 2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cairo (for clean Arabic hints) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4fbf7;
+    }
+    .arabic-text {
+      font-family: 'Cairo', sans-serif;
+      direction: rtl;
+    }
+    /* Custom subtle animations for interactive arrows & pulse */
+    @keyframes floatArrow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(5px); }
+    }
+    .arrow-bounce {
+      animation: floatArrow 1.5s infinite ease-in-out;
+    }
+    .hotspot-btn {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hotspot-btn:hover, .hotspot-btn.active {
+      transform: scale(1.12);
+    }
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-recording {
+      animation: pulseMic 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+  <!-- Top Navigation & Mama Nahed Mode Toggle -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-emerald-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-2xl shadow">
+          🌱
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-emerald-950 leading-tight">Maria's Science Lab</h1>
+          <p class="text-xs text-emerald-700 font-medium">Grade 5 • Unit 2: Plants & Reproduction</p>
+        </div>
+      </div>
+
+      <!-- Controls: Mama Nahed Arabic Helper Toggle & Audio Check -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="toggleArabicBtn" onclick="toggleArabicMode()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold shadow-sm transition">
+          <span>🧕</span>
+          <span class="arabic-text">مساعدة ماما ناهد</span>
+          <span id="arabicStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] bg-amber-500 text-white">ON</span>
+        </button>
+
+        <button onclick="speakText('Welcome Maria! Tap any plant part, memory trick, or microphone button to practice!')" class="p-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition" title="Test Safari Voice">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 flex gap-2 overflow-x-auto pb-2.5 pt-1">
+      <button onclick="switchTab('diagrams')" id="tab-diagrams" class="tab-btn active px-4 py-2 rounded-xl font-bold text-sm bg-emerald-600 text-white shadow-sm whitespace-nowrap">
+        1. Interactive Plant Arrows 🏹
+      </button>
+      <button onclick="switchTab('acronyms')" id="tab-acronyms" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 whitespace-nowrap">
+        2. Memory Tricks & Acronyms 🧠
+      </button>
+      <button onclick="switchTab('vocab')" id="tab-vocab" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 whitespace-nowrap">
+        3. Pronunciation Cards 🗣️
+      </button>
+      <button onclick="switchTab('voicequiz')" id="tab-voicequiz" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 whitespace-nowrap">
+        4. Voice Quiz Challenge 🎤
+      </button>
+    </nav>
+  </header>
+
+  <!-- Safari Audio Banner (Helpful for iOS/macOS user-gesture unlock) -->
+  <div id="safariNotice" class="max-w-6xl mx-auto px-4 mt-4">
+    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-sky-900">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">🍏</span>
+        <span><strong>Safari Voice Tip:</strong> Tap <b>"Enable Sound"</b> once so pronunciation and voice answers work smoothly on iPad/Mac/iPhone.</span>
+      </div>
+      <button onclick="unlockSafariAudio()" id="unlockAudioBtn" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-sm transition">
+        Enable Sound 🔊
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto px-4 mt-6">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: INTERACTIVE ARROWS AT PLANT PARTS                          -->
+    <!-- ===================================================================== -->
+    <section id="section-diagrams" class="tab-section space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Tap the Arrows on the Plant Diagrams</h2>
+            <p class="text-sm text-slate-500">Click any numbered arrow pointer to hear its pronunciation, see its job, and view Mama Nahed's Arabic hint.</p>
+          </div>
+          <!-- Diagram Switcher -->
+          <div class="flex bg-slate-100 p-1 rounded-2xl">
+            <button onclick="selectDiagram('flower')" id="diag-btn-flower" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-emerald-700 shadow-sm transition">
+              🌸 Angiosperm Flower
+            </button>
+            <button onclick="selectDiagram('moss')" id="diag-btn-moss" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+              🌿 Non-Vascular Moss
+            </button>
+            <button onclick="selectDiagram('vascular')" id="diag-btn-vascular" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+              🌳 Vascular Body & Tubes
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Interactive SVG Canvas Area -->
+          <div class="lg:col-span-7 bg-gradient-to-b from-sky-50/70 to-emerald-50/70 rounded-3xl border-2 border-emerald-100 p-4 flex flex-col items-center justify-center relative min-h-[430px]">
+            
+            <!-- 1. FLOWER DIAGRAM SVG -->
+            <div id="svg-container-flower" class="w-full max-w-md">
+              <svg viewBox="0 0 420 400" class="w-full h-auto drop-shadow-sm">
+                <!-- Stem & Sepals -->
+                <rect x="202" y="295" width="16" height="95" rx="6" fill="#16a34a" />
+                <path d="M202 305 Q155 295 140 325 Q175 325 202 315 Z" fill="#15803d" />
+                <path d="M218 305 Q265 295 280 325 Q245 325 218 315 Z" fill="#15803d" />
+
+                <!-- Colorful Petals -->
+                <ellipse cx="145" cy="175" rx="68" ry="42" transform="rotate(-25 145 175)" fill="#f472b6" opacity="0.9" />
+                <ellipse cx="275" cy="175" rx="68" ry="42" transform="rotate(25 275 175)" fill="#f472b6" opacity="0.9" />
+                <ellipse cx="160" cy="235" rx="62" ry="38" transform="rotate(25 160 235)" fill="#fb7185" opacity="0.92" />
+                <ellipse cx="260" cy="235" rx="62" ry="38" transform="rotate(-25 260 235)" fill="#fb7185" opacity="0.92" />
+                <ellipse cx="210" cy="130" rx="45" ry="62" fill="#f9a8d4" opacity="0.85" />
+
+                <!-- Pistil (Female Center: Stigma, Style, Ovary, Ovules) -->
+                <path d="M192 120 Q210 132 228 120 L220 225 Q246 245 242 278 Q238 302 210 302 Q182 302 178 278 Q174 245 200 225 Z" fill="#bef264" stroke="#65a30d" stroke-width="3" />
+                <!-- Sticky Stigma Top -->
+                <ellipse cx="210" cy="118" rx="22" ry="9" fill="#84cc16" stroke="#4d7c0f" stroke-width="2.5" />
+                <!-- Ovules (Eggs inside Ovary) -->
+                <circle cx="202" cy="262" r="7" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+                <circle cx="218" cy="262" r="7" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+                <circle cx="202" cy="280" r="7" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+                <circle cx="218" cy="280" r="7" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+
+                <!-- Stamens (Male: Filament + Anther) -->
+                <path d="M195 245 Q155 190 148 148" fill="none" stroke="#a3e635" stroke-width="4" stroke-linecap="round" />
+                <ellipse cx="146" cy="144" rx="13" ry="8" transform="rotate(-20 146 144)" fill="#f59e0b" stroke="#b45309" stroke-width="2" />
+
+                <path d="M225 245 Q265 190 272 148" fill="none" stroke="#a3e635" stroke-width="4" stroke-linecap="round" />
+                <ellipse cx="274" cy="144" rx="13" ry="8" transform="rotate(20 274 144)" fill="#f59e0b" stroke="#b45309" stroke-width="2" />
+
+                <!-- Interactive Pointer Arrows -->
+                <!-- 1. Stigma -->
+                <g class="cursor-pointer" onclick="inspectPart('stigma')">
+                  <line x1="210" y1="62" x2="210" y2="105" stroke="#0f172a" stroke-width="3" stroke-dasharray="4 3" />
+                  <polygon points="210,111 204,100 216,100" fill="#0f172a" />
+                  <rect x="160" y="32" width="100" height="30" rx="15" fill="#10b981" />
+                  <text x="210" y="52" text-anchor="middle" fill="white" font-weight="800" font-size="13">1. Stigma ⬇</text>
+                </g>
+
+                <!-- 2. Anther & Stamen (Male) -->
+                <g class="cursor-pointer" onclick="inspectPart('stamen')">
+                  <line x1="88" y1="144" x2="128" y2="144" stroke="#b45309" stroke-width="3" />
+                  <polygon points="134,144 123,138 123,150" fill="#b45309" />
+                  <rect x="6" y="128" width="84" height="32" rx="16" fill="#f59e0b" />
+                  <text x="48" y="149" text-anchor="middle" fill="white" font-weight="800" font-size="12">2. Stamen ➡</text>
+                </g>
+
+                <!-- 3. Petals -->
+                <g class="cursor-pointer" onclick="inspectPart('petals')">
+                  <line x1="332" y1="175" x2="298" y2="175" stroke="#be185d" stroke-width="3" />
+                  <polygon points="292,175 303,169 303,181" fill="#be185d" />
+                  <rect x="330" y="159" width="84" height="32" rx="16" fill="#ec4899" />
+                  <text x="372" y="180" text-anchor="middle" fill="white" font-weight="800" font-size="12">⬅ 3. Petals</text>
+                </g>
+
+                <!-- 4. Style -->
+                <g class="cursor-pointer" onclick="inspectPart('style')">
+                  <line x1="330" y1="215" x2="225" y2="205" stroke="#4d7c0f" stroke-width="3" />
+                  <polygon points="219,204 230,200 229,211" fill="#4d7c0f" />
+                  <rect x="330" y="200" width="84" height="32" rx="16" fill="#65a30d" />
+                  <text x="372" y="221" text-anchor="middle" fill="white" font-weight="800" font-size="12">⬅ 4. Style</text>
+                </g>
+
+                <!-- 5. Ovary & Ovules (Pistil) -->
+                <g class="cursor-pointer" onclick="inspectPart('ovary')">
+                  <line x1="328" y1="270" x2="246" y2="270" stroke="#0369a1" stroke-width="3" />
+                  <polygon points="240,270 251,264 251,276" fill="#0369a1" />
+                  <rect x="326" y="254" width="88" height="32" rx="16" fill="#0284c7" />
+                  <text x="370" y="275" text-anchor="middle" fill="white" font-weight="800" font-size="12">⬅ 5. Ovary</text>
+                </g>
+
+                <!-- 6. Sepals -->
+                <g class="cursor-pointer" onclick="inspectPart('sepals')">
+                  <line x1="94" y1="318" x2="136" y2="318" stroke="#15803d" stroke-width="3" />
+                  <polygon points="142,318 131,312 131,324" fill="#15803d" />
+                  <rect x="8" y="302" width="86" height="32" rx="16" fill="#16a34a" />
+                  <text x="51" y="323" text-anchor="middle" fill="white" font-weight="800" font-size="12">6. Sepals ➡</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 2. MOSS DIAGRAM SVG (Hidden by default) -->
+            <div id="svg-container-moss" class="w-full max-w-md hidden">
+              <svg viewBox="0 0 420 400" class="w-full h-auto drop-shadow-sm">
+                <!-- Ground line -->
+                <rect x="60" y="320" width="300" height="14" rx="7" fill="#d6d3d1" />
+                <!-- Rhizoids (Root-like anchors) -->
+                <path d="M180 325 Q160 355 145 370 M195 325 Q190 360 185 380 M215 325 Q220 360 228 378 M235 325 Q255 352 272 368" stroke="#92400e" stroke-width="3.5" fill="none" stroke-linecap="round" />
+
+                <!-- Gametophyte (Green leafy lower cushion with 1-cell thick leaflets) -->
+                <path d="M155 320 Q150 245 210 235 Q270 245 265 320 Z" fill="#22c55e" />
+                <!-- Leaflets -->
+                <ellipse cx="172" cy="275" rx="22" ry="8" transform="rotate(-25 172 275)" fill="#4ade80" stroke="#15803d" stroke-width="1.5" />
+                <ellipse cx="248" cy="275" rx="22" ry="8" transform="rotate(25 248 275)" fill="#4ade80" stroke="#15803d" stroke-width="1.5" />
+                <ellipse cx="168" cy="300" rx="24" ry="8" transform="rotate(-15 168 300)" fill="#16a34a" />
+                <ellipse cx="252" cy="300" rx="24" ry="8" transform="rotate(15 252 300)" fill="#16a34a" />
+
+                <!-- Sporophyte (Stalk/Seta + Spore Capsule) -->
+                <path d="M210 238 Q208 150 215 95" stroke="#a16207" stroke-width="5" fill="none" stroke-linecap="round" />
+                <!-- Capsule -->
+                <ellipse cx="216" cy="80" rx="14" ry="22" transform="rotate(10 216 80)" fill="#b45309" stroke="#78350f" stroke-width="2.5" />
+                <!-- Tiny Spores floating out -->
+                <circle cx="245" cy="60" r="3" fill="#d97706" />
+                <circle cx="258" cy="50" r="2.5" fill="#d97706" />
+                <circle cx="252" cy="72" r="2.5" fill="#d97706" />
+
+                <!-- Interactive Arrows for Moss -->
+                <!-- 1. Capsule & Spores -->
+                <g class="cursor-pointer" onclick="inspectPart('capsule')">
+                  <line x1="115" y1="80" x2="195" y2="80" stroke="#b45309" stroke-width="3" />
+                  <polygon points="201,80 190,74 190,86" fill="#b45309" />
+                  <rect x="8" y="64" width="108" height="32" rx="16" fill="#d97706" />
+                  <text x="62" y="85" text-anchor="middle" fill="white" font-weight="800" font-size="12">1. Capsule ➡</text>
+                </g>
+
+                <!-- 2. Sporophyte & Seta -->
+                <g class="cursor-pointer" onclick="inspectPart('sporophyte')">
+                  <line x1="305" y1="155" x2="220" y2="155" stroke="#854d0e" stroke-width="3" />
+                  <polygon points="214,155 225,149 225,161" fill="#854d0e" />
+                  <rect x="303" y="139" width="112" height="32" rx="16" fill="#a16207" />
+                  <text x="359" y="160" text-anchor="middle" fill="white" font-weight="800" font-size="11.5">⬅ 2. Sporophyte</text>
+                </g>
+
+                <!-- 3. Leaflets -->
+                <g class="cursor-pointer" onclick="inspectPart('leaflets')">
+                  <line x1="106" y1="275" x2="146" y2="275" stroke="#15803d" stroke-width="3" />
+                  <polygon points="152,275 141,269 141,281" fill="#15803d" />
+                  <rect x="6" y="259" width="102" height="32" rx="16" fill="#16a34a" />
+                  <text x="57" y="280" text-anchor="middle" fill="white" font-weight="800" font-size="12">3. Leaflets ➡</text>
+                </g>
+
+                <!-- 4. Gametophyte -->
+                <g class="cursor-pointer" onclick="inspectPart('gametophyte')">
+                  <line x1="305" y1="295" x2="268" y2="295" stroke="#047857" stroke-width="3" />
+                  <polygon points="262,295 273,289 273,301" fill="#047857" />
+                  <rect x="302" y="279" width="114" height="32" rx="16" fill="#059669" />
+                  <text x="359" y="300" text-anchor="middle" fill="white" font-weight="800" font-size="11">⬅ 4. Gametophyte</text>
+                </g>
+
+                <!-- 5. Rhizoids -->
+                <g class="cursor-pointer" onclick="inspectPart('rhizoids')">
+                  <line x1="112" y1="360" x2="155" y2="360" stroke="#78350f" stroke-width="3" />
+                  <polygon points="161,360 150,354 150,366" fill="#78350f" />
+                  <rect x="8" y="344" width="105" height="32" rx="16" fill="#92400e" />
+                  <text x="60" y="365" text-anchor="middle" fill="white" font-weight="800" font-size="12">5. Rhizoids ➡</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 3. VASCULAR BODY & TUBES SVG (Hidden by default) -->
+            <div id="svg-container-vascular" class="w-full max-w-md hidden">
+              <svg viewBox="0 0 420 400" class="w-full h-auto drop-shadow-sm">
+                <!-- Soil -->
+                <rect x="40" y="270" width="340" height="115" rx="18" fill="#fef3c7" stroke="#fde68a" stroke-width="2" />
+                <!-- Taproot + Side Roots -->
+                <path d="M210 270 L210 372" stroke="#b45309" stroke-width="11" stroke-linecap="round" />
+                <path d="M210 295 L165 330 M210 315 L255 348 M210 338 L175 365" stroke="#d97706" stroke-width="5" stroke-linecap="round" />
+
+                <!-- Stem with Internal Xylem & Phloem Tubes -->
+                <rect x="192" y="100" width="36" height="170" rx="8" fill="#4ade80" stroke="#16a34a" stroke-width="2.5" />
+                <!-- Blue Xylem Tube (UP) -->
+                <rect x="200" y="108" width="8" height="154" rx="4" fill="#0284c7" />
+                <!-- Orange Phloem Tube (DOWN) -->
+                <rect x="212" y="108" width="8" height="154" rx="4" fill="#f97316" />
+
+                <!-- Broad Leaf with Stomata -->
+                <path d="M192 145 Q105 100 85 155 Q115 200 192 165 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5" />
+                <path d="M228 130 Q315 85 335 140 Q305 185 228 150 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5" />
+
+                <!-- Interactive Arrows -->
+                <!-- 1. Leaf & Stomata -->
+                <g class="cursor-pointer" onclick="inspectPart('stomata')">
+                  <line x1="95" y1="85" x2="125" y2="122" stroke="#15803d" stroke-width="3" />
+                  <polygon points="129,127 118,122 127,115" fill="#15803d" />
+                  <rect x="18" y="55" width="128" height="32" rx="16" fill="#16a34a" />
+                  <text x="82" y="76" text-anchor="middle" fill="white" font-weight="800" font-size="11.5">1. Leaf & Stomata ⬇</text>
+                </g>
+
+                <!-- 2. Xylem (Water UP) -->
+                <g class="cursor-pointer" onclick="inspectPart('xylem')">
+                  <line x1="115" y1="220" x2="195" y2="220" stroke="#0284c7" stroke-width="3" />
+                  <polygon points="201,220 190,214 190,226" fill="#0284c7" />
+                  <rect x="6" y="204" width="110" height="32" rx="16" fill="#0284c7" />
+                  <text x="61" y="225" text-anchor="middle" fill="white" font-weight="800" font-size="11.5">2. Xylem (UP ⬆)</text>
+                </g>
+
+                <!-- 3. Phloem (Food DOWN) -->
+                <g class="cursor-pointer" onclick="inspectPart('phloem')">
+                  <line x1="305" y1="220" x2="224" y2="220" stroke="#ea580c" stroke-width="3" />
+                  <polygon points="218,220 229,214 229,226" fill="#ea580c" />
+                  <rect x="303" y="204" width="112" height="32" rx="16" fill="#ea580c" />
+                  <text x="359" y="225" text-anchor="middle" fill="white" font-weight="800" font-size="11">⬅ 3. Phloem (DOWN)</text>
+                </g>
+
+                <!-- 4. Taproot -->
+                <g class="cursor-pointer" onclick="inspectPart('taproot')">
+                  <line x1="115" y1="325" x2="202" y2="325" stroke="#b45309" stroke-width="3" />
+                  <polygon points="208,325 197,319 197,331" fill="#b45309" />
+                  <rect x="8" y="309" width="108" height="32" rx="16" fill="#b45309" />
+                  <text x="62" y="330" text-anchor="middle" fill="white" font-weight="800" font-size="12">4. Taproot ➡</text>
+                </g>
+              </svg>
+            </div>
+
+          </div>
+
+          <!-- Right Side Inspector Card (Pronunciation + Definition + Arabic Hint) -->
+          <div class="lg:col-span-5 bg-emerald-50/60 rounded-3xl p-5 border-2 border-emerald-200 flex flex-col justify-between min-h-[430px]">
+            <div id="partInspectorContent">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold mb-3">
+                <span>🎯 Selected Part</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="inspTitle" class="text-2xl sm:text-3xl font-extrabold text-emerald-950">Stigma</h3>
+                <button onclick="speakCurrentPart()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                  <span>🔊</span>
+                  <span>Listen</span>
+                </button>
+              </div>
+              <p id="inspPhonetic" class="text-sm font-semibold text-emerald-700 mt-1">Pronunciation: STIG-muh</p>
+
+              <div class="mt-4 bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">5th Grade Science Job:</p>
+                <p id="inspDef" class="text-base font-semibold text-slate-800 leading-relaxed">
+                  The sticky top part of the female pistil that catches pollen grains from the anther during pollination.
+                </p>
+              </div>
+
+              <!-- Memory Trick -->
+              <div class="mt-3 bg-indigo-50 rounded-2xl p-3.5 border border-indigo-100">
+                <p class="text-xs font-bold text-indigo-700">💡 Quick Memory Trick:</p>
+                <p id="inspTrick" class="text-sm font-bold text-indigo-950 mt-0.5">"STICKY Stigma grabs the pollen!"</p>
+              </div>
+
+              <!-- Mama Nahed Arabic Pop-up Card -->
+              <div class="arabic-hint-box mt-3 bg-amber-50 rounded-2xl p-4 border border-amber-200">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-amber-800">🧕 تلميح لماما ناهد (Arabic Hint)</span>
+                  <button onclick="speakArabicHint()" class="text-xs px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold">
+                    🔊 استماع
+                  </button>
+                </div>
+                <p id="inspArabic" class="arabic-text text-base font-bold text-amber-950 leading-relaxed">
+                  الميسم (Stigma): الجزء العلوي اللزج في الزهرة الذي يلتقط حبوب اللقاح.
+                </p>
+              </div>
+            </div>
+
+            <!-- Quick Voice Practice Button right inside the Inspector -->
+            <div class="mt-5 pt-4 border-t border-emerald-200 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-900">Say this word aloud:</span>
+              <button onclick="practicePronouncingCurrentPart()" id="inspMicBtn" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold shadow transition">
+                <span>🎤</span>
+                <span>Test Maria's Voice</span>
+              </button>
+            </div>
+            <p id="inspVoiceFeedback" class="text-xs font-bold text-center mt-2 text-slate-600 hidden"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: MEMORY TRICKS & ACRONYMS                                   -->
+    <!-- ===================================================================== -->
+    <section id="section-acronyms" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-100">
+        <h2 class="text-xl font-extrabold text-slate-900 mb-1">Super Easy Acronyms & Memory Tricks</h2>
+        <p class="text-sm text-slate-500 mb-5">Tap any card to hear the memory trick spoken aloud by Safari so Maria never mixes them up!</p>
+
+        <div id="acronymsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: PRONUNCIATION FLASHCARDS WITH ARABIC HINTS                  -->
+    <!-- ===================================================================== -->
+    <section id="section-vocab" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Unit 2 Vocabulary & Pronunciation</h2>
+            <p class="text-sm text-slate-500">Tap <b>Listen 🔊</b> to hear the English science term, or tap <b>Hint 🧕</b> for Arabic support.</p>
+          </div>
+          <select id="vocabCategoryFilter" onchange="renderVocabCards()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-700">
+            <option value="all">All Categories (20 Terms)</option>
+            <option value="classification">Plant Classification (Vascular / Non-Vascular)</option>
+            <option value="organs">Roots, Stems & Leaves</option>
+            <option value="reproduction">Flowers & Reproduction</option>
+          </select>
+        </div>
+
+        <div id="vocabCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: SAFARI VOICE QUIZ CHALLENGE                                -->
+    <!-- ===================================================================== -->
+    <section id="section-voicequiz" class="tab-section hidden">
+      <div class="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-emerald-100 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold mb-3">
+          <span>🎤 Safari Voice + Tap Quiz</span>
+          <span>•</span>
+          <span id="quizScoreBadge">Score: 0 / 0</span>
+        </div>
+
+        <h2 id="quizQuestionText" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+          Loading question...
+        </h2>
+
+        <!-- Listen to Question Button -->
+        <div class="mt-3 flex justify-center gap-2">
+          <button onclick="readQuizQuestion()" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs sm:text-sm font-bold transition">
+            🔊 Read Question Aloud
+          </button>
+          <button onclick="toggleQuizArabicHint()" class="arabic-hint-box px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition">
+            🧕 تلميح بالعربي
+          </button>
+        </div>
+
+        <!-- Arabic Quiz Hint Box -->
+        <div id="quizArabicBox" class="hidden mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 arabic-text text-amber-950 font-bold text-sm">
+        </div>
+
+        <!-- Voice Answer Microphone Button -->
+        <div class="my-6 flex flex-col items-center">
+          <button id="quizMicBtn" onclick="startVoiceAnswer()" class="w-20 h-20 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-3xl flex items-center justify-center shadow-lg transition">
+            🎤
+          </button>
+          <p id="quizMicStatus" class="text-xs font-bold text-slate-500 mt-2.5">
+            Tap the microphone & speak the answer! (Or tap an option below)
+          </p>
+        </div>
+
+        <!-- Multiple Choice Fallback / Visual Options -->
+        <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="quizFeedbackBox" class="hidden mt-5 p-4 rounded-2xl font-bold text-sm"></div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="nextQuizQuestion()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+            Next Question ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Arabic Pop-up Modal for Quick Term Lookup -->
+  <div id="arabicModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeArabicModal(event)">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border-2 border-amber-300" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+        <span class="text-sm font-extrabold text-amber-700">🧕 شرح مبسط لماما ناهد وماريا</span>
+        <button onclick="document.getElementById('arabicModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <h3 id="modalEnWord" class="text-2xl font-extrabold text-emerald-900"></h3>
+      <p id="modalArWord" class="arabic-text text-xl font-bold text-amber-700 mt-1"></p>
+      <p id="modalArExplain" class="arabic-text text-base text-slate-700 mt-3 leading-relaxed bg-amber-50 p-3.5 rounded-2xl border border-amber-100"></p>
+      <div class="mt-4 flex justify-between gap-2">
+        <button id="modalSpeakEnBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">🔊 English</button>
+        <button id="modalSpeakArBtn" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-sm arabic-text">🔊 عربي</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA REPOSITORY (UNIT 2 PLANTS - VOCAB, DIAGRAMS, ACRONYMS, QUIZ)
+    // =========================================================================
+    const plantPartsData = {
+      stigma: {
+        title: "Stigma",
+        phonetic: "STIG-muh",
+        def: "The sticky top part of the female pistil that catches pollen grains from the anther.",
+        trick: "STICKY Stigma grabs the pollen!",
+        arabic: "الميسم (Stigma): الجزء العلوي اللزج من العضو الأنثوي (Pistil) الذي يلتقط حبوب اللقاح."
+      },
+      stamen: {
+        title: "Stamen & Anther",
+        phonetic: "STAY-men / AN-ther",
+        def: "The MALE part of the flower. The anther sits on top of the filament and holds pollen grains (sperm cells).",
+        trick: "Sta-MEN = MALE part! Anther holds the pollen.",
+        arabic: "السداة والمتك (Stamen & Anther): الجزء الذكري في الزهرة؛ المتك يحمل حبوب اللقاح."
+      },
+      petals: {
+        title: "Petals",
+        phonetic: "PET-ulz",
+        def: "Brightly colored outer parts of a flower that attract pollinators like bees and butterflies, then fall away after fertilization.",
+        trick: "Pretty Petals attract Pollinators!",
+        arabic: "البتلات (Petals): الأوراق الملونة الجميلة التي تجذب الحشرات الملقحة ثم تسقط بعد الإخصاب."
+      },
+      style: {
+        title: "Style",
+        phonetic: "STY-ul",
+        def: "The slender stalk of the female pistil through which the pollen tube grows down toward the ovary.",
+        trick: "Style is the Slide down to the ovary!",
+        arabic: "القلم (Style): الأنبوب الطويل الذي ينمو بداخله أنبوب اللقاح ليصل إلى المبيض."
+      },
+      ovary: {
+        title: "Ovary & Ovules",
+        phonetic: "OH-vuh-ree / OH-vyoolz",
+        def: "The swollen base of the female pistil. The ovary holds ovules (containing egg cells) and turns into a fruit/seed after fertilization.",
+        trick: "Ovary holds Ovules (eggs) and becomes a fruit!",
+        arabic: "المبيض والبويضات (Ovary & Ovules): قاعدة العضو الأنثوي وتحتوي على البويضات التي تتحول إلى بذور."
+      },
+      sepals: {
+        title: "Sepals",
+        phonetic: "SEE-pulz",
+        def: "Small green leaf-like parts at the base of the flower that protect the developing flower bud before it opens.",
+        trick: "Sepals = Shield for the baby flower bud!",
+        arabic: "السبلات (Sepals): أوراق خضراء صغيرة أسفل الزهرة تحمي البرعم قبل تفتحه."
+      },
+      capsule: {
+        title: "Capsule & Spores",
+        phonetic: "KAP-sool / SPORZ",
+        def: "The top pod on a non-vascular moss plant that holds microscopic single-celled spores for reproduction.",
+        trick: "Capsule = Case full of tiny Spores!",
+        arabic: "الكبسولة والأبواغ (Capsule & Spores): المحفظة العلوية في نبات الحزازيات التي تخزن الأبواغ المجهرية."
+      },
+      sporophyte: {
+        title: "Sporophyte & Seta",
+        phonetic: "SPOR-oh-fite / SEE-tuh",
+        def: "The upper stalk (seta) and capsule part of a moss plant that produces spores.",
+        trick: "Sporophyte = Spore-making stalk!",
+        arabic: "الطور البوغي (Sporophyte): الساق الرفيعة والكبسولة في أعلى نبات الحزازيات لإنتاج الأبواغ."
+      },
+      leaflets: {
+        title: "Leaflets",
+        phonetic: "LEEF-lets",
+        def: "Tiny leaf-like parts on non-vascular mosses that are only one cell thick to absorb water directly.",
+        trick: "Little Leaflets = 1-cell-thick moss leaves!",
+        arabic: "الوريقات (Leaflets): أجزاء تشبه الأوراق الصغيرة في الحزازيات، سمكها خلية واحدة فقط لامتصاص الماء."
+      },
+      gametophyte: {
+        title: "Gametophyte",
+        phonetic: "guh-MEE-toh-fite",
+        def: "The green, leafy lower cushion of a moss plant that absorbs water and nutrients directly from its surroundings.",
+        trick: "Green cushion = Gametophyte!",
+        arabic: "الطور المشيجي (Gametophyte): الجزء الأخضر السفلي في الحزازيات الذي يمتص الماء مباشرة."
+      },
+      rhizoids: {
+        title: "Rhizoids",
+        phonetic: "RYE-zoydz",
+        def: "Root-like threads on non-vascular plants (mosses) that anchor the plant in place, though they are not true roots.",
+        trick: "Rhizoids = Root-like anchors (not true roots)!",
+        arabic: "أشباه الجذور (Rhizoids): خيوط تثبت النباتات اللاوعائية في مكانها وليست جذوراً حقيقية."
+      },
+      stomata: {
+        title: "Stomata",
+        phonetic: "STOH-muh-tuh",
+        def: "Tiny openings on the underside of a leaf that control gas exchange: letting carbon dioxide IN and oxygen OUT.",
+        trick: "Stomata = tiny leaf mouths (CO2 IN, O2 OUT)!",
+        arabic: "الثغور (Stomata): فتحات صغيرة أسفل الورقة لتبادل الغازات (دخول ثاني أكسيد الكربون وخروج الأكسجين)."
+      },
+      xylem: {
+        title: "Xylem",
+        phonetic: "ZYE-lem",
+        def: "Vascular tubes that carry water and minerals UPWARD from the roots to the stem and leaves.",
+        trick: "XY goes HIGH! (Water UP from roots)",
+        arabic: "الخشب (Xylem): أنابيب تنقل الماء والأملاح من الجذور إلى الأعلى نحو الأوراق."
+      },
+      phloem: {
+        title: "Phloem",
+        phonetic: "FLOH-em",
+        def: "Vascular tubes that transport food (sugar) made in the leaves DOWN and out to all parts of the plant.",
+        trick: "PHloem = FOOD flows down!",
+        arabic: "اللحاء (Phloem): أنابيب تنقل الغذاء (السكر) المصنوع في الأوراق إلى جميع أجزاء النبات."
+      },
+      taproot: {
+        title: "Taproot",
+        phonetic: "TAP-root",
+        def: "A single, thick main root that grows deep into the soil to anchor the plant and reach deep water (like a carrot).",
+        trick: "Taproot = ONE deep main root!",
+        arabic: "الجذر الوتدي (Taproot): جذر رئيسي واحد ينمو عميقاً في التربة مثل الجزر."
+      }
+    };
+
+    const acronymsList = [
+      {
+        badge: "Transport Tubes",
+        title: "XY goes HIGH • PHloem = FOOD",
+        color: "sky",
+        en: "Xylem carries water UP high from the roots; Phloem flows food (sugar) from the leaves to the whole plant.",
+        ar: "تذكري: حرف X في Xylem يذهب للأعلى (ماء)، وحرف F/Ph في Phloem ينقل الغذاء (Food)."
+      },
+      {
+        badge: "Flower Gender",
+        title: "Sta-MEN = MALE • Pistil = FEMALE",
+        color: "pink",
+        en: "Stamen has the word MEN in it — it is the male part (Anther + Filament). Pistil is the female part (Stigma, Style, Ovary).",
+        ar: "كلمة Stamen تنتهي بـ MEN (رجال) فهي الجزء الذكري، أما Pistil فهي الجزء الأنثوي."
+      },
+      {
+        badge: "Seed Plants",
+        title: "ANGIO = A Flower • GYMNO = Naked Seed",
+        color: "emerald",
+        en: "Angiosperms make flowers and keep seeds inside ovaries/fruits. Gymnosperms have seeds WITHOUT flowers (like pine cones).",
+        ar: "Angiosperms نباتات زهرية بذورها داخل المبيض، أما Gymnosperms فبذورها بدون أزهار (مخاريط)."
+      },
+      {
+        badge: "Angiosperm Steps",
+        title: "P - P - F - S - D - G",
+        color: "amber",
+        en: "1. Pollination → 2. Pollen tube → 3. Fertilization → 4. Seed forms → 5. Dispersal → 6. Germination!",
+        ar: "ترتيب التكاثر: تلقيح ← أنبوب لقاح ← إخصاب ← تكوّن البذرة ← انتشار البذور ← إنبات."
+      },
+      {
+        badge: "Stems Comparison",
+        title: "Herbaceous = Green & Bends • Woody = Bark",
+        color: "teal",
+        en: "Herbaceous stems are green and soft because they have chloroplasts. Woody stems are brown, rigid, and lack chloroplasts.",
+        ar: "الساق العشبية (Herbaceous) خضراء ولينة لوجود البلاستيدات، والخشبية (Woody) بنية وصلبة."
+      },
+      {
+        badge: "Non-Vascular Moss",
+        title: "No Tubes = Stay Small + Spores",
+        color: "indigo",
+        en: "Mosses lack xylem and phloem, so they stay tiny, use rhizoids to anchor, and reproduce with spores inside a capsule.",
+        ar: "الحزازيات لا تملك أنابيب نقل لذلك تبقى صغيرة وتثبت نفسها بأشباه الجذور وتتكاثر بالأبواغ."
+      }
+    ];
+
+    const vocabList = [
+      { word: "Vascular plants", cat: "classification", phonetic: "VAS-kyoo-ler", def: "Plants with rigid tube-like tissue (xylem & phloem) that can grow tall.", arWord: "النباتات الوعائية", arExplain: "نباتات تحتوي على أنابيب داخلية صلبة لنقل الماء والغذاء مما يساعدها على النمو طويلاً." },
+      { word: "Non-vascular plants", cat: "classification", phonetic: "non-VAS-kyoo-ler", def: "Small seedless plants without transport tubes (mosses, liverworts, hornworts).", arWord: "النباتات اللاوعائية", arExplain: "نباتات صغيرة بدون أنابيب نقل، تمتص الماء مباشرة من البيئة مثل الحزازيات." },
+      { word: "Gymnosperms", cat: "classification", phonetic: "JIM-noh-spermz", def: "Vascular seed plants that produce seeds WITHOUT flowers.", arWord: "معراة البذور", arExplain: "نباتات وعائية تنتج بذوراً ولكن بدون أزهار (مثل الصنوبر)." },
+      { word: "Angiosperms", cat: "classification", phonetic: "AN-jee-oh-spermz", def: "Flowering vascular plants whose seeds grow inside flower ovaries.", arWord: "مغطاة البذور (النباتات الزهرية)", arExplain: "نباتات وعائية مزهرة تُحفظ بذورها داخل مبيض الزهرة." },
+      { word: "Xylem", cat: "organs", phonetic: "ZYE-lem", def: "Vascular tubes that carry water and minerals UP from roots to leaves.", arWord: "نسيج الخشب", arExplain: "أنابيب تنقل الماء والأملاح من الجذور إلى الأعلى نحو الأوراق." },
+      { word: "Phloem", cat: "organs", phonetic: "FLOH-em", def: "Vascular tubes that carry food (sugar) from leaves to all plant parts.", arWord: "نسيج اللحاء", arExplain: "أنابيب تنقل الغذاء المصنوع في الأوراق إلى باقي أجزاء النبات." },
+      { word: "Taproot", cat: "organs", phonetic: "TAP-root", def: "A single main root that grows deep into the soil.", arWord: "الجذر الوتدي", arExplain: "جذر رئيسي واحد ينمو عميقاً داخل التربة." },
+      { word: "Fibrous roots", cat: "organs", phonetic: "FYE-brus roots", def: "Shallow roots that branch out over a wide area.", arWord: "الجذور الليفية", arExplain: "جذور سطحية متفرعة تنتشر على مساحة واسعة." },
+      { word: "Aerial roots", cat: "organs", phonetic: "AIR-ee-ul roots", def: "Specialized roots that grow above the ground.", arWord: "الجذور الهوائية", arExplain: "جذور متخصصة تنمو فوق سطح الأرض." },
+      { word: "Herbaceous stem", cat: "organs", phonetic: "her-BAY-shus", def: "Green, thin, flexible stem containing chloroplasts.", arWord: "الساق العشبية", arExplain: "ساق خضراء رفيعة ولينة تنثني بسهولة وتحتوي على البلاستيدات الخضراء." },
+      { word: "Woody stem", cat: "organs", phonetic: "WUD-ee stem", def: "Thick, rigid, brown stem covered in bark; lacks chloroplasts.", arWord: "الساق الخشبية", arExplain: "ساق سميكة وقوية مغطاة باللحاء ولا تحتوي على بلاستيدات خضراء." },
+      { word: "Photosynthesis", cat: "organs", phonetic: "foh-toh-SIN-thuh-sis", def: "Process using sunlight, water, and CO2 to make sugar and oxygen.", arWord: "البناء الضوئي", arExplain: "عملية صنع غذاء النبات باستخدام ضوء الشمس والماء وثاني أكسيد الكربون لإنتاج السكر والأكسجين." },
+      { word: "Chloroplasts", cat: "organs", phonetic: "KLOR-oh-plasts", def: "Green structures in leaf and green stem cells where photosynthesis happens.", arWord: "البلاستيدات الخضراء", arExplain: "تراكيب خضراء داخل الخلايا يحدث فيها البناء الضوئي وتعطي اللون الأخضر." },
+      { word: "Stomata", cat: "organs", phonetic: "STOH-muh-tuh", def: "Tiny pores under a leaf letting carbon dioxide in and oxygen out.", arWord: "الثغور", arExplain: "فتحات دقيقة أسفل الورقة تسمح بدخول ثاني أكسيد الكربون وخروج الأكسجين." },
+      { word: "Pollination", cat: "reproduction", phonetic: "pol-uh-NAY-shun", def: "Transfer of pollen grains from the male anther to the female stigma.", arWord: "التلقيح", arExplain: "انتقال حبوب اللقاح من المتك (الذكري) إلى الميسم (الأنثوي)." },
+      { word: "Fertilization", cat: "reproduction", phonetic: "fer-tuh-luh-ZAY-shun", def: "Joining of a male sperm cell with a female egg cell inside an ovule.", arWord: "الإخصاب", arExplain: "اندماج الخلية الذكرية مع البويضة الأنثوية داخل المبيض." },
+      { word: "Germination", cat: "reproduction", phonetic: "jer-muh-NAY-shun", def: "The stage when a seed begins to sprout and grow under right conditions.", arWord: "الإنبات", arExplain: "المرحلة التي تبدأ فيها البذرة بالنمو وتكوين نبات جديد." },
+      { word: "Vegetative reproduction", cat: "reproduction", phonetic: "VEJ-uh-tay-tiv", def: "Asexual reproduction from 1 parent fragment (potato tubers, strawberry runners).", arWord: "التكاثر الخضري", arExplain: "تكاثر لاجنسي ينمو فيه نبات جديد من جزء من نبات أب واحد مثل درنات البطاطس." },
+      { word: "Spores", cat: "reproduction", phonetic: "SPORZ", def: "Microscopic single reproductive cells used by mosses and ferns.", arWord: "الأبواغ", arExplain: "خلايا تكاثر مجهرية وحيدة الخلية تستخدمها الحزازيات والسرخسيات بدلاً من البذور." },
+      { word: "Rhizoids", cat: "classification", phonetic: "RYE-zoydz", def: "Root-like threads that anchor non-vascular mosses in place.", arWord: "أشباه الجذور", arExplain: "خيوط تشبه الجذور تثبت النباتات اللاوعائية في التربة." }
+    ];
+
+    const quizQuestions = [
+      {
+        q: "Which vascular tissue carries water and minerals UP from the roots to the leaves?",
+        answer: "Xylem",
+        aliases: ["xylem", "zylem", "silent"],
+        options: ["Xylem", "Phloem", "Stomata", "Rhizoids"],
+        arHint: "تذكري قاعدة: XY goes HIGH — النسيج الذي يرفع الماء من الجذور للأعلى."
+      },
+      {
+        q: "What is the male part of a flower that holds pollen grains?",
+        answer: "Stamen",
+        aliases: ["stamen", "anther", "stay men"],
+        options: ["Stamen", "Pistil", "Sepals", "Ovary"],
+        arHint: "كلمة تنتهي بـ MEN وتعني الجزء الذكري في الزهرة."
+      },
+      {
+        q: "What do we call flowering vascular plants whose seeds grow inside ovaries?",
+        answer: "Angiosperms",
+        aliases: ["angiosperms", "angiosperm", "angio"],
+        options: ["Angiosperms", "Gymnosperms", "Mosses", "Ferns"],
+        arHint: "نباتات زهرية تحفظ بذورها داخل مبيض الزهرة."
+      },
+      {
+        q: "Which tiny openings on the underside of a leaf let carbon dioxide in and oxygen out?",
+        answer: "Stomata",
+        aliases: ["stomata", "stoma"],
+        options: ["Stomata", "Chloroplasts", "Cuticle", "Petals"],
+        arHint: "فتحات صغيرة أسفل الورقة لتبادل الغازات."
+      },
+      {
+        q: "What is the transfer of pollen grains from the anther to the stigma called?",
+        answer: "Pollination",
+        aliases: ["pollination", "pollinate"],
+        options: ["Pollination", "Fertilization", "Germination", "Photosynthesis"],
+        arHint: "الخطوة الأولى في تكاثر النباتات الزهرية: انتقال حبوب اللقاح من المتك إلى الميسم."
+      },
+      {
+        q: "Which root-like structures anchor non-vascular mosses in place?",
+        answer: "Rhizoids",
+        aliases: ["rhizoids", "rhizoid"],
+        options: ["Rhizoids", "Taproot", "Fibrous roots", "Leaflets"],
+        arHint: "أشباه الجذور في الحزازيات (ليست جذوراً حقيقية)."
+      },
+      {
+        q: "What type of green, flexible stem contains chloroplasts and bends easily?",
+        answer: "Herbaceous stem",
+        aliases: ["herbaceous", "herbaceous stem"],
+        options: ["Herbaceous stem", "Woody stem", "Aerial root", "Sporophyte"],
+        arHint: "ساق خضراء لينة تحتوي على البلاستيدات الخضراء."
+      },
+      {
+        q: "What is the process where a seed starts to sprout and grow?",
+        answer: "Germination",
+        aliases: ["germination", "germinate"],
+        options: ["Germination", "Fertilization", "Pollination", "Dispersal"],
+        arHint: "المرحلة التي تبدأ فيها البذرة بالإنبات والنمو."
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & SAFARI SPEECH SYNTHESIS / RECOGNITION ENGINE
+    // =========================================================================
+    let arabicEnabled = true;
+    let currentPartKey = 'stigma';
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let quizAnsweredCount = 0;
+    let recognition = null;
+
+    // Safari-safe Text-to-Speech (TTS)
+    function speakText(text, lang = 'en-US') {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel(); // Clear queue for iOS/macOS Safari responsiveness
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        utterance.rate = lang === 'en-US' ? 0.92 : 0.95; // Slightly slower for clear 5th-grade pronunciation
+        utterance.pitch = 1.05;
+
+        // Pick a clear voice if available in Safari
+        const voices = window.speechSynthesis.getVoices();
+        if (voices.length > 0) {
+          const preferred = voices.find(v => v.lang.startsWith(lang.slice(0, 2)) && (v.name.includes('Samantha') || v.name.includes('Daniel') || v.name.includes('Maged') || v.localService));
+          if (preferred) utterance.voice = preferred;
+        }
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.warn("Speech synthesis issue:", e);
+      }
+    }
+
+    function unlockSafariAudio() {
+      speakText("Ready! Let's learn Unit 2 Plants together, Maria!");
+      const btn = document.getElementById('unlockAudioBtn');
+      btn.textContent = "Sound Enabled ✅";
+      btn.classList.replace('bg-sky-600', 'bg-emerald-600');
+    }
+
+    // Initialize Safari SpeechRecognition (webkitSpeechRecognition)
+    function initSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return null;
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      return rec;
+    }
+
+    // =========================================================================
+    // 3. UI INTERACTIONS: TABS, ARABIC TOGGLE, DIAGRAMS, VOCAB & QUIZ
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('section-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white');
+        btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+      });
+      const activeBtn = document.getElementById('tab-' + tabId);
+      activeBtn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+      activeBtn.classList.add('bg-emerald-600', 'text-white');
+
+      if (tabId === 'voicequiz') loadQuizQuestion();
+    }
+
+    function toggleArabicMode() {
+      arabicEnabled = !arabicEnabled;
+      const badge = document.getElementById('arabicStatusBadge');
+      badge.textContent = arabicEnabled ? 'ON' : 'OFF';
+      badge.className = arabicEnabled
+        ? 'px-2 py-0.5 rounded-full text-[11px] bg-amber-500 text-white'
+        : 'px-2 py-0.5 rounded-full text-[11px] bg-slate-400 text-white';
+
+      document.querySelectorAll('.arabic-hint-box').forEach(el => {
+        el.style.display = arabicEnabled ? '' : 'none';
+      });
+    }
+
+    function selectDiagram(diagName) {
+      ['flower', 'moss', 'vascular'].forEach(name => {
+        document.getElementById('svg-container-' + name).classList.add('hidden');
+        const btn = document.getElementById('diag-btn-' + name);
+        btn.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+      document.getElementById('svg-container-' + diagName).classList.remove('hidden');
+      const activeBtn = document.getElementById('diag-btn-' + diagName);
+      activeBtn.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-600');
+
+      // Inspect first default part of chosen diagram
+      if (diagName === 'flower') inspectPart('stigma', false);
+      if (diagName === 'moss') inspectPart('capsule', false);
+      if (diagName === 'vascular') inspectPart('stomata', false);
+    }
+
+    function inspectPart(partKey, autoSpeak = true) {
+      const data = plantPartsData[partKey];
+      if (!data) return;
+      currentPartKey = partKey;
+
+      document.getElementById('inspTitle').textContent = data.title;
+      document.getElementById('inspPhonetic').textContent = "Pronunciation: " + data.phonetic;
+      document.getElementById('inspDef').textContent = data.def;
+      document.getElementById('inspTrick').textContent = data.trick;
+      document.getElementById('inspArabic').textContent = data.arabic;
+      document.getElementById('inspVoiceFeedback').classList.add('hidden');
+
+      if (autoSpeak) {
+        speakText(data.title + ". " + data.trick);
+      }
+    }
+
+    function speakCurrentPart() {
+      const data = plantPartsData[currentPartKey];
+      speakText(data.title + ". " + data.def);
+    }
+
+    function speakArabicHint() {
+      const data = plantPartsData[currentPartKey];
+      speakText(data.arabic, 'ar-SA');
+    }
+
+    function practicePronouncingCurrentPart() {
+      const feedbackEl = document.getElementById('inspVoiceFeedback');
+      const micBtn = document.getElementById('inspMicBtn');
+      const rec = initSpeechRecognition();
+
+      if (!rec) {
+        feedbackEl.textContent = "⚠️ Voice input requires Safari or Chrome with microphone permission.";
+        feedbackEl.classList.remove('hidden');
+        return;
+      }
+
+      micBtn.classList.add('mic-recording');
+      feedbackEl.textContent = "🎙️ Listening... Say: " + plantPartsData[currentPartKey].title;
+      feedbackEl.className = "text-xs font-bold text-center mt-2 text-rose-600";
+      feedbackEl.classList.remove('hidden');
+
+      rec.onresult = (event) => {
+        micBtn.classList.remove('mic-recording');
+        const spoken = event.results[0][0].transcript.toLowerCase();
+        const target = plantPartsData[currentPartKey].title.toLowerCase().split('&')[0].trim();
+        if (spoken.includes(target) || target.includes(spoken)) {
+          feedbackEl.textContent = `🌟 Awesome Maria! You said "${spoken}" clearly!`;
+          feedbackEl.className = "text-xs font-bold text-center mt-2 text-emerald-700";
+          speakText("Great job Maria!");
+        } else {
+          feedbackEl.textContent = `👂 Heard "${spoken}". Tap Listen 🔊 and try "${target}" again!`;
+          feedbackEl.className = "text-xs font-bold text-center mt-2 text-amber-700";
+        }
+      };
+
+      rec.onerror = () => {
+        micBtn.classList.remove('mic-recording');
+        feedbackEl.textContent = "⚠️ Couldn't hear clearly. Check Safari microphone permission & try again.";
+      };
+
+      rec.start();
+    }
+
+    // Render Acronyms Cards
+    function renderAcronyms() {
+      const grid = document.getElementById('acronymsGrid');
+      grid.innerHTML = acronymsList.map((item, idx) => `
+        <div class="rounded-2xl p-5 bg-${item.color}-50/70 border border-${item.color}-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-${item.color}-600 text-white text-xs font-bold">${item.badge}</span>
+              <button onclick="speakText('${item.title.replace(/'/g, "\\'")}. ${item.en.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-xl bg-white hover:bg-${item.color}-100 text-${item.color}-900 text-xs font-bold shadow-xs border border-${item.color}-200">
+                🔊 Listen
+              </button>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1">${item.title}</h3>
+            <p class="text-sm text-slate-700 mt-2 leading-relaxed">${item.en}</p>
+          </div>
+          <div class="arabic-hint-box mt-3 pt-2.5 border-t border-${item.color}-200/70 arabic-text text-sm font-bold text-amber-950">
+            🧕 ${item.ar}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Render Vocabulary Cards
+    function renderVocabCards() {
+      const filter = document.getElementById('vocabCategoryFilter').value;
+      const filtered = filter === 'all' ? vocabList : vocabList.filter(v => v.cat === filter);
+      const grid = document.getElementById('vocabCardsGrid');
+
+      grid.innerHTML = filtered.map((v, i) => `
+        <div class="rounded-2xl p-4 bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-extrabold text-emerald-950">${v.word}</h3>
+                <p class="text-xs font-semibold text-emerald-600">${v.phonetic}</p>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="speakText('${v.word}. ${v.def.replace(/'/g, "\\'")}')" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-xs" title="Listen English">
+                  🔊
+                </button>
+                <button onclick="openArabicModal(${vocabList.indexOf(v)})" class="arabic-hint-box px-2.5 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold border border-amber-300" title="Arabic Pop-up Hint">
+                  🧕 عربي
+                </button>
+              </div>
+            </div>
+            <p class="text-sm text-slate-700 mt-3 leading-relaxed">${v.def}</p>
+          </div>
+          <div class="arabic-hint-box mt-3 pt-2 border-t border-slate-200/80 flex items-center justify-between">
+            <span class="arabic-text text-xs font-bold text-amber-800">${v.arWord}</span>
+            <button onclick="openArabicModal(${vocabList.indexOf(v)})" class="text-[11px] font-bold text-amber-700 underline">شرح ماما ناهد</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openArabicModal(index) {
+      const item = vocabList[index];
+      document.getElementById('modalEnWord').textContent = item.word;
+      document.getElementById('modalArWord').textContent = item.arWord;
+      document.getElementById('modalArExplain').textContent = item.arExplain;
+      document.getElementById('modalSpeakEnBtn').onclick = () => speakText(item.word + ". " + item.def);
+      document.getElementById('modalSpeakArBtn').onclick = () => speakText(item.arWord + ". " + item.arExplain, 'ar-SA');
+      document.getElementById('arabicModal').classList.remove('hidden');
+    }
+
+    function closeArabicModal(e) {
+      if (e.target.id === 'arabicModal') {
+        document.getElementById('arabicModal').classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. VOICE + MULTIPLE CHOICE QUIZ LOGIC
+    // =========================================================================
+    function loadQuizQuestion() {
+      const qObj = quizQuestions[currentQuizIndex % quizQuestions.length];
+      document.getElementById('quizQuestionText').textContent = qObj.q;
+      document.getElementById('quizArabicBox').textContent = "🧕 " + qObj.arHint;
+      document.getElementById('quizArabicBox').classList.add('hidden');
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+      document.getElementById('quizMicStatus').textContent = "Tap the microphone & speak the answer! (Or tap an option below)";
+
+      const optsGrid = document.getElementById('quizOptionsGrid');
+      optsGrid.innerHTML = qObj.options.map(opt => `
+        <button onclick="checkQuizAnswer('${opt.replace(/'/g, "\\'")}')" class="p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 font-bold text-slate-800 text-sm sm:text-base transition flex items-center justify-between">
+          <span>${opt}</span>
+          <span class="text-xs text-slate-400">Tap ➔</span>
+        </button>
+      `).join('');
+    }
+
+    function readQuizQuestion() {
+      const qObj = quizQuestions[currentQuizIndex % quizQuestions.length];
+      speakText(qObj.q);
+    }
+
+    function toggleQuizArabicHint() {
+      document.getElementById('quizArabicBox').classList.toggle('hidden');
+    }
+
+    function startVoiceAnswer() {
+      const statusEl = document.getElementById('quizMicStatus');
+      const micBtn = document.getElementById('quizMicBtn');
+      const rec = initSpeechRecognition();
+
+      if (!rec) {
+        statusEl.textContent = "⚠️ Safari voice input not supported on this browser; tap an answer button below.";
+        return;
+      }
+
+      micBtn.classList.add('mic-recording');
+      statusEl.textContent = "🎙️ Listening to Maria... Speak your answer clearly!";
+      statusEl.className = "text-xs font-bold text-rose-600 mt-2.5";
+
+      rec.onresult = (event) => {
+        micBtn.classList.remove('mic-recording');
+        const transcript = event.results[0][0].transcript.toLowerCase().trim();
+        statusEl.textContent = `🗣️ Maria said: "${transcript}"`;
+        statusEl.className = "text-xs font-bold text-slate-700 mt-2.5";
+
+        const qObj = quizQuestions[currentQuizIndex % quizQuestions.length];
+        const matched = qObj.aliases.some(alias => transcript.includes(alias));
+        if (matched) {
+          checkQuizAnswer(qObj.answer, true);
+        } else {
+          const fb = document.getElementById('quizFeedbackBox');
+          fb.textContent = `🤔 You said "${transcript}". Try speaking again or tap the correct card below!`;
+          fb.className = "mt-5 p-4 rounded-2xl font-bold text-sm bg-amber-100 text-amber-900";
+          fb.classList.remove('hidden');
+          speakText("Try again Maria!");
+        }
+      };
+
+      rec.onerror = () => {
+        micBtn.classList.remove('mic-recording');
+        statusEl.textContent = "⚠️ Could not hear audio. Please check Safari microphone access or tap an option below.";
+      };
+
+      rec.start();
+    }
+
+    function checkQuizAnswer(selected, viaVoice = false) {
+      const qObj = quizQuestions[currentQuizIndex % quizQuestions.length];
+      const fb = document.getElementById('quizFeedbackBox');
+      quizAnsweredCount++;
+
+      if (selected.toLowerCase() === qObj.answer.toLowerCase()) {
+        quizScore++;
+        fb.textContent = viaVoice
+          ? `🎉 Amazing Voice Answer, Maria! "${qObj.answer}" is 100% correct!`
+          : `🌟 Well done, Maria! "${qObj.answer}" is correct!`;
+        fb.className = "mt-5 p-4 rounded-2xl font-bold text-sm bg-emerald-100 text-emerald-950 border border-emerald-300";
+        speakText("Excellent job Maria! " + qObj.answer + " is correct!");
+      } else {
+        fb.textContent = `💡 Almost! You picked "${selected}", but the correct answer is "${qObj.answer}".`;
+        fb.className = "mt-5 p-4 rounded-2xl font-bold text-sm bg-rose-100 text-rose-950 border border-rose-300";
+        speakText("The correct answer is " + qObj.answer);
+      }
+
+      fb.classList.remove('hidden');
+      document.getElementById('quizScoreBadge').textContent = `Score: ${quizScore} / ${quizAnsweredCount}`;
+    }
+
+    function nextQuizQuestion() {
+      currentQuizIndex++;
+      loadQuizQuestion();
+    }
+
+    // =========================================================================
+    // 5. INITIALIZATION ON PAGE LOAD
+    // =========================================================================
+    window.onload = function () {
+      // Pre-warm Safari voices list
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+      renderAcronyms();
+      renderVocabCards();
+      inspectPart('stigma', false);
+    };
+  </script>
+</body>
+</html>
